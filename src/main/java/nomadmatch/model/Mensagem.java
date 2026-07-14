@@ -1,28 +1,26 @@
 package nomadmatch.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "mensagens")
-public class Mensagem {
+public class Mensagem extends BaseEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
 
-    private Integer matchId;
-    private Integer remetente_id;
+    private Long matchId;
+    private Long remetente_id;
     private String conteudo;
 
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
 
-    public Integer getMatchId() { return matchId; }
-    public void setMatchId(Integer matchId) { this.matchId = matchId; }
+    public Long getMatchId() { return matchId; }
+    public void setMatchId(Long matchId) { this.matchId = matchId; }
 
-    public Integer getRemetente_id() { return remetente_id; }
-    public void setRemetente_id(Integer remetente_id) { this.remetente_id = remetente_id; }
+    public Long getRemetente_id() { return remetente_id; }
+    public void setRemetente_id(Long remetente_id) { this.remetente_id = remetente_id; }
 
     public String getConteudo() { return conteudo; }
     public void setConteudo(String conteudo) { this.conteudo = conteudo; }
+
+
 }
