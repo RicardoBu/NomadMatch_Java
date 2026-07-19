@@ -1,0 +1,58 @@
+package nomadmatch.controller;
+
+import nomadmatch.dto.RegistoDTO;
+import nomadmatch.model.Utilizador;
+import nomadmatch.service.UtilizadorService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/utilizadores")
+public class UtilizadorController {
+
+    @Autowired
+    private UtilizadorService utilizadorService;
+
+    // GET /api/utilizadores
+    @GetMapping
+    public ResponseEntity<List<Utilizador>> listarUtilizadores(Principal principal) {
+
+        String emailLogado = principal.getName();
+        Utilizador logado = utilizadorService.buscarPorEmail(emailLogado);
+
+        List<Utilizador> disponiveis = utilizadorService.listarPerfisDisponiveis(logado.getId());
+        return ResponseEntity.ok(disponiveis);
+    }
+
+    // GET /api/utilizadores/1
+    @GetMapping("/{id}")
+    public ResponseEntity<Utilizador> buscar(@PathVariable Long id) {
+        return ResponseEntity.ok(utilizadorService.buscarPorId(id));
+    }
+
+    // POST /api/utilizadores
+    @PostMapping( consumes = {"multipart/form-data"})
+    public ResponseEntity<Utilizador> criar(@ModelAttribute RegistoDTO dto) {
+        Utilizador novo = utilizadorService.registar(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(novo);
+    }
+
+    // PUT /api/utilizadores/1
+    @PutMapping("/{id}")
+    public ResponseEntity<Utilizador> atualizar(@PathVariable Long id, @RequestBody Utilizador utilizador) {
+        utilizador.setId(id);
+        return ResponseEntity.ok(utilizadorService.guardar(utilizador));
+    }
+
+    // DELETE /api/utilizadores/1
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> apagar(@PathVariable Long id) {
+        utilizadorService.apagar(id);
+        return ResponseEntity.noContent().build();
+    }
+}
