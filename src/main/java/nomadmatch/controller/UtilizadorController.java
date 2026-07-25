@@ -3,9 +3,11 @@ package nomadmatch.controller;
 import nomadmatch.dto.RegistoDTO;
 import nomadmatch.model.Utilizador;
 import nomadmatch.service.UtilizadorService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -42,11 +44,14 @@ public class UtilizadorController {
         return ResponseEntity.status(HttpStatus.CREATED).body(novo);
     }
 
-    // PUT /api/utilizadores/1
-    @PutMapping("/{id}")
-    public ResponseEntity<Utilizador> atualizar(@PathVariable Long id, @RequestBody Utilizador utilizador) {
-        utilizador.setId(id);
-        return ResponseEntity.ok(utilizadorService.guardar(utilizador));
+    @PutMapping("/me")
+    public ResponseEntity<Utilizador> atualizarPerfil(
+            @ModelAttribute RegistoDTO dto,
+            Authentication authentication // O Spring descobre o utilizador pelo Token JWT!
+    ) {
+        String email = authentication.getName();
+        Utilizador utilizadorAtualizado = utilizadorService.actualizar(email, dto);
+        return ResponseEntity.ok(utilizadorAtualizado);
     }
 
     // DELETE /api/utilizadores/1

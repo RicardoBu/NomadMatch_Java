@@ -67,7 +67,7 @@ public class UtilizadorService implements UserDetailsService {
     public Utilizador registar(RegistoDTO dto) {
 
         // DECLARAÇÃO DA VARIÁVEL COM O CAMINHO DA PASTA (Fica aqui guardada!)
-        String DIRETORIO_FOTOS = "C:/Users/Ricardo/Projects/nomadmatch/nomadmatchproject/public/storage/fotos/";
+
         Utilizador utilizador = new Utilizador();
 
         // Transferir os dados do DTO para a Entidade de Base de Dados
@@ -111,9 +111,66 @@ public class UtilizadorService implements UserDetailsService {
         return utilizadorRepository.save(utilizador);
     }
 
+
+
     public Utilizador guardar(Utilizador utilizador) {
         return utilizadorRepository.save(utilizador);
     }
+
+    public Utilizador actualizar(String email, RegistoDTO dto) {
+
+        Utilizador utilizador = utilizadorRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Utilizador nao encontrado: " + email));
+        // 2. Atualiza apenas os campos normais preenchidos no formulário
+        if (dto.getNome() != null && !dto.getNome().isBlank()) {
+            utilizador.setNome(dto.getNome());
+        }
+
+        if (dto.getLocalizacao() != null && !dto.getLocalizacao().isBlank()) {
+            utilizador.setLocalizacao(dto.getLocalizacao());
+        }
+
+        if (dto.getTempo_estadia() != null) {
+            utilizador.setTempoEstadia(dto.getTempo_estadia());
+        }
+
+        if (dto.getDescricao() != null) {
+            utilizador.setDescricao(dto.getDescricao());
+        }
+
+        // 3. Atualiza Hobbies (se foram enviados)
+        if (dto.getHobbies() != null && !dto.getHobbies().isBlank()) {
+            List<String> listaHobbies = Arrays.stream(dto.getHobbies().split(","))
+                    .map(String::trim)
+                    .toList();
+            utilizador.setHobbies(listaHobbies);
+        }
+
+        // 4. Atualiza Fotos via Cloudinary (apenas se tiver enviado ficheiros novos)
+        if (dto.getFotos() != null && !dto.getFotos().isEmpty()) {
+            List<String> urlsFotos = new ArrayList<>();
+            for (MultipartFile foto : dto.getFotos()) {
+                if (!foto.isEmpty()) {
+                    String url = fotoservice.carregarFoto(foto);
+                    urlsFotos.add(url);
+                }
+            }
+            if (!urlsFotos.isEmpty()) {
+                utilizador.setFotos(urlsFotos);
+            }
+        }
+
+        // 5. Atualiza Password (APENAS se o utilizador tiver escrito uma nova password)
+        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+            utilizador.setPassword(passwordEncoder.encode(dto.getPassword()));
+        }
+
+        // 6. Guarda e devolve o utilizador atualizado!
+        // (Podes usar utilizadorRepository.save(utilizador) ou o teu método guardar(utilizador))
+        return utilizadorRepository.save(utilizador);
+    }
+
+
 
     public void apagar(Long id) {
         utilizadorRepository.deleteById(id);
