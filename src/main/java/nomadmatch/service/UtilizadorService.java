@@ -28,6 +28,9 @@ public class UtilizadorService implements UserDetailsService {
     @Autowired
     private UtilizadorRepository utilizadorRepository;
 
+    @Autowired
+    private FotoService fotoservice;
+
 
 
     @Autowired
@@ -85,39 +88,24 @@ public class UtilizadorService implements UserDetailsService {
         // 2. Encriptar a password obrigatoriamente para o Spring Security conseguir validar no login
         utilizador.setPassword(passwordEncoder.encode(dto.getPassword()));
 
-        List<String> caminhosFicheiros = new ArrayList<>();
+
         if (dto.getFotos() != null && !dto.getFotos().isEmpty()) {
 
-            // Cria a pasta no disco caso ela ainda não exista
-            File pasta = new File(DIRETORIO_FOTOS);
-            if (!pasta.exists()) {
-                pasta.mkdirs();
-            }
+            // Exemplo dentro do teu UtilizadorService:
+            List<String> urlsFotos = new ArrayList<>();
 
             for (MultipartFile foto : dto.getFotos()) {
                 if (!foto.isEmpty()) {
-                    try {
-                        // Evita ficheiros com nomes duplicados usando um UUID aleatório
-                        String nomeOriginal = foto.getOriginalFilename();
-                        String extensao = nomeOriginal != null ? nomeOriginal.substring(nomeOriginal.lastIndexOf(".")) : ".png";
-                        String nomeUnico = UUID.randomUUID().toString() + extensao;
-
-                        // Grava o ficheiro binário na pasta pública
-                        Path caminhoCompleto = Paths.get(DIRETORIO_FOTOS + nomeUnico);
-                        Files.write(caminhoCompleto, foto.getBytes());
-
-                        // Guarda a URI que o React vai usar para renderizar as tags <img src="..." />
-                        caminhosFicheiros.add("/storage/fotos/" + nomeUnico);
-
-                    } catch (IOException e) {
-                        throw new RuntimeException("Erro ao processar e salvar o upload da imagem.", e);
-                    }
+                    String urlCloudinary = fotoservice.carregarFoto(foto);
+                    urlsFotos.add(urlCloudinary);
                 }
             }
+
+// Guarda a lista de URLs (ex: https://res.cloudinary.com/...) na Entidade do Utilizador!
+            utilizador.setFotos(urlsFotos);
         }
 
-        // Passa a lista de Strings (caminhos) para o setter correto do teu modelo
-        utilizador.setCaminhosFotos(caminhosFicheiros);
+
 
 
         return utilizadorRepository.save(utilizador);
