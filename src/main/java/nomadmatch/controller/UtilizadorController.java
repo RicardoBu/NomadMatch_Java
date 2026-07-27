@@ -31,6 +31,20 @@ public class UtilizadorController {
         return ResponseEntity.ok(disponiveis);
     }
 
+
+
+    @GetMapping("/me")
+
+    public ResponseEntity<Utilizador> obterPerfilLogado(Authentication authentication) {
+        if(authentication == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        String email = authentication.getName();
+        Utilizador utilizador = utilizadorService.buscarPorEmail(email);
+
+        return ResponseEntity.ok(utilizador);
+    }
+
     // GET /api/utilizadores/1
     @GetMapping("/{id}")
     public ResponseEntity<Utilizador> buscar(@PathVariable Long id) {
