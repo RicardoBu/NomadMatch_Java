@@ -24,6 +24,18 @@ public class JwtFilter extends OncePerRequestFilter {
     @Autowired
     private UtilizadorService utilizadorService;
 
+    // 🟢 1. Ignora completamente rotas públicas para não processar tokens descartáveis/antigos
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
+        String path = request.getServletPath();
+        String method = request.getMethod();
+
+        // Se for POST para criar utilizador ou rotas de autenticação, salta o filtro JWT
+        return ("POST".equalsIgnoreCase(method) && (path.equals("/api/utilizadores") || path.equals("/utilizadores")))
+                || path.startsWith("/api/auth/")
+                || path.startsWith("/auth/");
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
