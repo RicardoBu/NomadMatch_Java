@@ -89,6 +89,8 @@ public class UtilizadorService implements UserDetailsService {
         utilizador.setLocalizacao(dto.getLocalizacao());
         utilizador.setTempoEstadia(dto.getTempo_estadia());
         utilizador.setDescricao(dto.getDescricao());
+        utilizador.setGenero(dto.getGenero());
+        utilizador.setGeneroDesejado(dto.getGeneroDesejado());
 
         // 2. Encriptar a password obrigatoriamente para o Spring Security conseguir validar no login
         utilizador.setPassword(passwordEncoder.encode(dto.getPassword()));

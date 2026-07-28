@@ -1,5 +1,6 @@
 package nomadmatch.dto;
 
+import nomadmatch.model.Genero;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -13,9 +14,13 @@ public class RegistoDTO {
         private String localizacao;
         private Short tempo_estadia;
         private String descricao;
-        private List<MultipartFile> fotos; // Fica aqui bem guardada!
+        private List<MultipartFile> fotos;
+        private Genero genero;
+        private Genero generoDesejado;
 
         // Getters e Setters
+
+
 
 
     public String getNome() {
@@ -80,6 +85,23 @@ public class RegistoDTO {
 
     public void setFotos(List<MultipartFile> fotos) {
         this.fotos = fotos;
+    }
+
+
+    public Genero getGenero() {
+        return genero;
+    }
+
+    public void setGenero(Genero genero) {
+        this.genero = genero;
+    }
+
+    public Genero getGeneroDesejado() {
+        return generoDesejado;
+    }
+
+    public void setGeneroDesejado(Genero generoDesejado) {
+        this.generoDesejado = generoDesejado;
     }
 }
 
