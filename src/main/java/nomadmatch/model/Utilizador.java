@@ -37,6 +37,16 @@ public class Utilizador extends BaseEntity {
     private String descricao;
 
 
+   @Enumerated(EnumType.STRING)
+   @Column(name="genero")
+    private Genero genero;
+
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="genero_desejado")
+   private Genero generoDesejado;
+
+
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }
 
@@ -71,5 +81,19 @@ public class Utilizador extends BaseEntity {
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }
 
+    public Genero getGenero() {
+        return genero;
+    }
 
+    public void setGenero(Genero genero) {
+        this.genero = genero;
+    }
+
+    public Genero getGeneroDesejado() {
+        return generoDesejado;
+    }
+
+    public void setGeneroDesejado(Genero generoDesejado) {
+        this.generoDesejado = generoDesejado;
+    }
 }

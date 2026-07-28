@@ -52,7 +52,12 @@ public class UtilizadorService implements UserDetailsService {
     }
 
     public List<Utilizador> listarPerfisDisponiveis(Long meuId){
-        return utilizadorRepository.buscarPerfisDisponiveis(meuId);
+        Utilizador meuPerfil = utilizadorRepository.findById(meuId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return utilizadorRepository.buscarPerfisDisponiveis(
+                meuId,
+                meuPerfil.getGenero(),
+                meuPerfil.getGeneroDesejado());
     }
 
     public Utilizador buscarPorId(Long id) {
@@ -66,7 +71,7 @@ public class UtilizadorService implements UserDetailsService {
     // 1. NOVO MÉTODO: Dedicado a tratar o DTO vindo do React
     public Utilizador registar(RegistoDTO dto) {
 
-        // DECLARAÇÃO DA VARIÁVEL COM O CAMINHO DA PASTA (Fica aqui guardada!)
+
 
         Utilizador utilizador = new Utilizador();
 
