@@ -22,5 +22,5 @@ public interface UtilizadorRepository extends JpaRepository<Utilizador, Long> {
     List<Utilizador> buscarPerfisDisponiveis(
             @Param("meuId") Long meuId,
             @Param("meuGenero") Genero meuGenero,
-            @Param("meuGenero") Genero meuGeneroDesejado);
+            @Param("meuGeneroDesejado") Genero meuGeneroDesejado);
 }
