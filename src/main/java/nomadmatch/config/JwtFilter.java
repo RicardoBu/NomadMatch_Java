@@ -41,32 +41,38 @@ public class JwtFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
-        // Preflight CORS: nunca bloquear/alterar OPTIONS
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             filterChain.doFilter(request, response);
             return;
         }
-        // Lê o header Authorization
+
         String authHeader = request.getHeader("Authorization");
 
-        // Se não tiver token, deixa o pedido passar (será bloqueado pelo SecurityConfig se a rota for protegida)
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
 
-        // Remove o prefixo "Bearer " para ficar só com o token
-        String token = authHeader.substring(7);
+            try {
+                boolean valido = jwtUtil.tokenValido(token);
+                System.out.println("👉 [JWT FILTER] O Token é válido? " + valido);
 
-        if (jwtUtil.tokenValido(token)) {
-            String email = jwtUtil.extrairEmail(token);
+                if (valido) {
+                    String email = jwtUtil.extrairEmail(token);
+                    System.out.println("👉 [JWT FILTER] Email extraído: " + email);
 
-            // Carrega o utilizador da BD e autentica-o no contexto do Spring Security
-            UserDetails userDetails = utilizadorService.loadUserByUsername(email);
-            UsernamePasswordAuthenticationToken auth =
-                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-            auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-            SecurityContextHolder.getContext().setAuthentication(auth);
+                    UserDetails userDetails = utilizadorService.loadUserByUsername(email);
+                    UsernamePasswordAuthenticationToken auth =
+                            new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                    auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+                    System.out.println("✅ [JWT FILTER] Autenticação configurada com sucesso para: " + email);
+                }
+            } catch (Exception e) {
+                System.err.println("❌ [JWT FILTER] EXCEÇÃO AO VALIDAR TOKEN: " + e.getMessage());
+                e.printStackTrace();
+            }
+        } else {
+            System.out.println("⚠️ [JWT FILTER] Pedido sem cabeçalho Authorization Bearer!");
         }
 
         filterChain.doFilter(request, response);
