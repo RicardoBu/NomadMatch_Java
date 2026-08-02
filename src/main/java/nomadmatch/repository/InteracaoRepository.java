@@ -8,4 +8,6 @@ import org.springframework.stereotype.Repository;
 
 // usa-se uma interface do repositorio que extende o jpa
 public interface InteracaoRepository extends JpaRepository<Interacao, Long> {
+
+    void deleteByUtilizadorAIdOrUtilizadorBId(Long utilizadorAId, Long utilizadorBId);
 }

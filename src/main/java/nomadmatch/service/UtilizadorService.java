@@ -2,6 +2,7 @@ package nomadmatch.service;
 
 import nomadmatch.dto.RegistoDTO;
 import nomadmatch.model.Utilizador;
+import nomadmatch.repository.InteracaoRepository;
 import nomadmatch.repository.UtilizadorRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.User;
@@ -10,6 +11,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -23,6 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@Transactional
 public class UtilizadorService implements UserDetailsService {
 
     @Autowired
@@ -31,6 +34,8 @@ public class UtilizadorService implements UserDetailsService {
     @Autowired
     private FotoService fotoservice;
 
+    @Autowired
+    private InteracaoRepository interacaoRepository;
 
 
     @Autowired
@@ -180,6 +185,8 @@ public class UtilizadorService implements UserDetailsService {
 
 
     public void apagar(Long id) {
+
+        interacaoRepository.deleteByUtilizadorAIdOrUtilizadorBId(id, id);
         utilizadorRepository.deleteById(id);
     }
 }
