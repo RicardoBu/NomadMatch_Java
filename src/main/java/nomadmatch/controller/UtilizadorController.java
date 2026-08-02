@@ -78,9 +78,15 @@ public class UtilizadorController {
     }
 
     @DeleteMapping("/me")
-    public ResponseEntity<Void> removerPerfil(@AuthenticationPrincipal Utilizador user) {
+    public ResponseEntity<Void> removerPerfil(Authentication authentication) {
     // anotacao para injectar utilizador autenticado
-        utilizadorService.apagar(user.getId());
+
+        // 1. Vai buscar o email do token/sessão
+        String email = authentication.getName();
+
+        // 2. Procura o utilizador na BD para obter o ID
+        Utilizador utilizador = utilizadorService.buscarPorEmail(email);
+        utilizadorService.apagar(utilizador.getId());
 
         return ResponseEntity.noContent().build();
 

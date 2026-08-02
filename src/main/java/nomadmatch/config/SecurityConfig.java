@@ -46,7 +46,9 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             // Define quais rotas precisam de autenticação
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/api/**").permitAll()
+                                // 1. Permite pedidos OPTIONS de CORS em QUALQUER endpoint
+                                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+//                        .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/api/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.POST,  "/api/utilizadores","/api/utilizadores/**").permitAll()
 //                        .requestMatchers(org.springframework.http.HttpMethod.POST,)
                         .requestMatchers(ROTAS_PUBLICAS).permitAll()
@@ -74,7 +76,8 @@ public class SecurityConfig {
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/api/**", config);
+        // Muda de "/api/**" para "/**"
+        source.registerCorsConfiguration("/**", config);
         return source;
     }
 
