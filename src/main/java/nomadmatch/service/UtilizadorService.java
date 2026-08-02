@@ -186,7 +186,7 @@ public class UtilizadorService implements UserDetailsService {
 
     public void apagar(Long id) {
 
-        interacaoRepository.deleteByUtilizadorAIdOrUtilizadorBId(id, id);
+        interacaoRepository.apagarTodasInteracoesDoUtilizador( id);
         utilizadorRepository.deleteById(id);
     }
 }
