@@ -14,10 +14,38 @@ public class Utilizador extends BaseEntity {
     private String nome;
     private String email;
     private String password;
+    private String dataNascimento;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="genero")
+    private Genero genero;
+
+
+    @Enumerated(EnumType.STRING)
+    @Column(name="genero_desejado")
+    private Genero generoDesejado;
+
+    @Convert( converter = ListStringConverter.class)
+    private List<String> hobbies;
 
 
     @Convert(converter = ListStringConverter.class)
     private List<String> fotos;
+
+    private String localizacao;
+
+    public String getDataNascimento() {
+        return dataNascimento;
+    }
+
+    public void setDataNascimento(String dataNascimento) {
+        this.dataNascimento = dataNascimento;
+    }
+
+    @Column(name = "tempo_estadia")
+    private Short tempoEstadia;
+
+    private String descricao;
 
     public List<String> getCaminhosFotos() {
         return fotos;
@@ -27,24 +55,15 @@ public class Utilizador extends BaseEntity {
         this.fotos = caminhosFotos;
     }
 
-    @Convert( converter = ListStringConverter.class)
-    private List<String> hobbies;
-    private String localizacao;
-
-    @Column(name = "tempo_estadia")
-    private Short tempoEstadia;
-
-    private String descricao;
 
 
-   @Enumerated(EnumType.STRING)
-   @Column(name="genero")
-    private Genero genero;
 
 
-    @Enumerated(EnumType.STRING)
-    @Column(name="genero_desejado")
-   private Genero generoDesejado;
+
+
+
+
+
 
 
     public String getNome() { return nome; }

@@ -17,6 +17,7 @@ public class RegistoDTO {
         private List<MultipartFile> fotos;
         private Genero genero;
         private Genero generoDesejado;
+        private String dataNascimento;
 
         // Getters e Setters
 
@@ -47,12 +48,28 @@ public class RegistoDTO {
         this.password = password;
     }
 
-    public String getLocalizacao() {
-        return localizacao;
+    public String getDataNascimento() {
+        return dataNascimento;
     }
 
-    public void setLocalizacao(String localizacao) {
-        this.localizacao = localizacao;
+    public void setDataNascimento(String dataNascimento) {
+        this.dataNascimento = dataNascimento;
+    }
+
+    public Genero getGenero() {
+        return genero;
+    }
+
+    public void setGenero(Genero genero) {
+        this.genero = genero;
+    }
+
+    public Genero getGeneroDesejado() {
+        return generoDesejado;
+    }
+
+    public void setGeneroDesejado(Genero generoDesejado) {
+        this.generoDesejado = generoDesejado;
     }
 
     public String getHobbies() {
@@ -62,6 +79,24 @@ public class RegistoDTO {
     public void setHobbies(String hobbies) {
         this.hobbies = hobbies;
     }
+
+    public List<MultipartFile> getFotos() {
+        return fotos;
+    }
+
+    public void setFotos(List<MultipartFile> fotos) {
+        this.fotos = fotos;
+    }
+
+    public String getLocalizacao() {
+        return localizacao;
+    }
+
+    public void setLocalizacao(String localizacao) {
+        this.localizacao = localizacao;
+    }
+
+
 
     public Short getTempo_estadia() {
         return tempo_estadia;
@@ -79,29 +114,13 @@ public class RegistoDTO {
         this.descricao = descricao;
     }
 
-    public List<MultipartFile> getFotos() {
-        return fotos;
-    }
-
-    public void setFotos(List<MultipartFile> fotos) {
-        this.fotos = fotos;
-    }
 
 
-    public Genero getGenero() {
-        return genero;
-    }
 
-    public void setGenero(Genero genero) {
-        this.genero = genero;
-    }
 
-    public Genero getGeneroDesejado() {
-        return generoDesejado;
-    }
 
-    public void setGeneroDesejado(Genero generoDesejado) {
-        this.generoDesejado = generoDesejado;
-    }
+
+
+
 }
 

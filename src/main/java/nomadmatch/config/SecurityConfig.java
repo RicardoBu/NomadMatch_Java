@@ -48,9 +48,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                                 // 1. Permite pedidos OPTIONS de CORS em QUALQUER endpoint
                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-//                        .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/api/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.POST,  "/api/utilizadores","/api/utilizadores/**").permitAll()
-//                        .requestMatchers(org.springframework.http.HttpMethod.POST,)
                         .requestMatchers(ROTAS_PUBLICAS).permitAll()
                         .requestMatchers("/ws/**").permitAll()
                         .anyRequest().authenticated()

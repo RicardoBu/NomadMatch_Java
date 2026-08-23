@@ -83,7 +83,13 @@ public class UtilizadorService implements UserDetailsService {
         // Transferir os dados do DTO para a Entidade de Base de Dados
         utilizador.setNome(dto.getNome());
         utilizador.setEmail(dto.getEmail());
-        utilizador.setPassword(dto.getPassword()); // Nota: se não encriptares a password no Controller, deves fazê-lo aqui com o BCrypt!
+        utilizador.setPassword(dto.getPassword());
+
+        // 2. Encriptar a password obrigatoriamente para o Spring Security conseguir validar no login
+        utilizador.setPassword(passwordEncoder.encode(dto.getPassword()));
+        utilizador.setDataNascimento(dto.getDataNascimento());// Nota: se não encriptares a password no Controller, deves fazê-lo aqui com o BCrypt!
+        utilizador.setGenero(dto.getGenero());
+        utilizador.setGeneroDesejado(dto.getGeneroDesejado());
         // 3. Corrigir Hobbies: Converte a String do DTO numa List<String> para o Modelo
         if (dto.getHobbies() != null && !dto.getHobbies().isBlank()) {
             List<String> listaHobbies = Arrays.stream(dto.getHobbies().split(","))
@@ -91,15 +97,6 @@ public class UtilizadorService implements UserDetailsService {
                     .toList();
             utilizador.setHobbies(listaHobbies);
         }
-        utilizador.setLocalizacao(dto.getLocalizacao());
-        utilizador.setTempoEstadia(dto.getTempo_estadia());
-        utilizador.setDescricao(dto.getDescricao());
-        utilizador.setGenero(dto.getGenero());
-        utilizador.setGeneroDesejado(dto.getGeneroDesejado());
-
-        // 2. Encriptar a password obrigatoriamente para o Spring Security conseguir validar no login
-        utilizador.setPassword(passwordEncoder.encode(dto.getPassword()));
-
 
         if (dto.getFotos() != null && !dto.getFotos().isEmpty()) {
 
@@ -116,6 +113,15 @@ public class UtilizadorService implements UserDetailsService {
 // Guarda a lista de URLs (ex: https://res.cloudinary.com/...) na Entidade do Utilizador!
             utilizador.setFotos(urlsFotos);
         }
+        utilizador.setLocalizacao(dto.getLocalizacao());
+        utilizador.setTempoEstadia(dto.getTempo_estadia());
+        utilizador.setDescricao(dto.getDescricao());
+
+
+
+
+
+
 
 
 
