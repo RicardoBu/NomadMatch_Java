@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/utilizadores")
@@ -23,13 +24,25 @@ public class UtilizadorController {
 
     // GET /api/utilizadores
     @GetMapping
-    // carrega os perfis disponiveis de acordo com o genero e generoDesejado
-    public ResponseEntity<List<Utilizador>> listarUtilizadores(Principal principal) {
+    // carrega os perfis disponiveis de acordo com o genero, generoDesejado, idade e distancia
+    // tenho de ver como faço quando nao ha valor min ou maximo para idade ou distancia
+    public ResponseEntity<List<Utilizador>> listarUtilizadores(
+            Principal principal,
+            @RequestParam(required = false) int idadeMin,
+            @RequestParam(required = false) Integer idadeMax,
+            @RequestParam int distanciaMin,
+            @RequestParam(required = false) Integer distanciaMax) {
 
         String emailLogado = principal.getName();
         Utilizador logado = utilizadorService.buscarPorEmail(emailLogado);
 
-        List<Utilizador> disponiveis = utilizadorService.listarPerfisDisponiveis(logado.getId());
+        List<Utilizador> disponiveis = utilizadorService.listarPerfisDisponiveis(
+                logado.getId(),
+                idadeMin,
+                idadeMax,
+                distanciaMin,
+                distanciaMax);
+
         return ResponseEntity.ok(disponiveis);
     }
 

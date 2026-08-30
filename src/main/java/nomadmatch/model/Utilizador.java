@@ -14,6 +14,8 @@ public class Utilizador extends BaseEntity {
     private String nome;
     private String email;
     private String password;
+
+    // porque a coluna datanascimento ta vazia na bd?
     private String dataNascimento;
 
     @Enumerated(EnumType.STRING)
@@ -34,6 +36,30 @@ public class Utilizador extends BaseEntity {
 
     private String localizacao;
 
+
+    @Column(name = "tempo_estadia")
+    private Short tempoEstadia;
+
+    private String descricao;
+    private double latitude;
+    private double longitude;
+
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(double latitude) {
+        this.latitude = latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(double longitude) {
+        this.longitude = longitude;
+    }
+
     public String getDataNascimento() {
         return dataNascimento;
     }
@@ -41,26 +67,6 @@ public class Utilizador extends BaseEntity {
     public void setDataNascimento(String dataNascimento) {
         this.dataNascimento = dataNascimento;
     }
-
-    @Column(name = "tempo_estadia")
-    private Short tempoEstadia;
-
-    private String descricao;
-
-    public List<String> getCaminhosFotos() {
-        return fotos;
-    }
-
-    public void setCaminhosFotos(List<String> caminhosFotos) {
-        this.fotos = caminhosFotos;
-    }
-
-
-
-
-
-
-
 
 
 

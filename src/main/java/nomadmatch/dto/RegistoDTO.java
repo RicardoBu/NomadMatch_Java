@@ -19,6 +19,8 @@ public class RegistoDTO {
         private Genero generoDesejado;
         private String dataNascimento;
 
+
+
         // Getters e Setters
 
 
@@ -113,11 +115,6 @@ public class RegistoDTO {
     public void setDescricao(String descricao) {
         this.descricao = descricao;
     }
-
-
-
-
-
 
 
 

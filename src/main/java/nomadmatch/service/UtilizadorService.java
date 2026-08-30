@@ -13,6 +13,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import java.util.*;
+import java.time.*;
+
 
 import java.io.File;
 import java.io.IOException;
@@ -23,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -36,6 +40,8 @@ public class UtilizadorService implements UserDetailsService {
 
     @Autowired
     private InteracaoRepository interacaoRepository;
+
+
 
 
     @Autowired
@@ -56,13 +62,21 @@ public class UtilizadorService implements UserDetailsService {
         return utilizadorRepository.findAll();
     }
 
-    public List<Utilizador> listarPerfisDisponiveis(Long meuId){
+    public List<Utilizador> listarPerfisDisponiveis(Long meuId, int idadeMin, Integer idadeMax, int distanciaMin, Integer  distanciaMax){
         Utilizador meuPerfil = utilizadorRepository.findById(meuId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        return utilizadorRepository.buscarPerfisDisponiveis(
-                meuId,
-                meuPerfil.getGenero(),
-                meuPerfil.getGeneroDesejado());
+//
+        List<Utilizador> perfilDistanciaIdadeFiltradas = filtrarUtilizadorDistanciaIdade(
+                utilizadorRepository.buscarPerfisDisponiveis(
+                meuId,meuPerfil.getGenero(),meuPerfil.getGeneroDesejado()),
+                meuPerfil,
+                idadeMin,
+                idadeMax,
+                distanciaMin,
+                distanciaMax
+                        );
+        return perfilDistanciaIdadeFiltradas;
+
     }
 
     public Utilizador buscarPorId(Long id) {
@@ -116,15 +130,6 @@ public class UtilizadorService implements UserDetailsService {
         utilizador.setLocalizacao(dto.getLocalizacao());
         utilizador.setTempoEstadia(dto.getTempo_estadia());
         utilizador.setDescricao(dto.getDescricao());
-
-
-
-
-
-
-
-
-
 
         return utilizadorRepository.save(utilizador);
     }
@@ -195,4 +200,78 @@ public class UtilizadorService implements UserDetailsService {
         interacaoRepository.apagarTodasInteracoesDoUtilizador( id);
         utilizadorRepository.deleteById(id);
     }
+
+
+
+    public List<Utilizador> filtrarUtilizadorDistanciaIdade(List<Utilizador> utilizadores,
+                                                            Utilizador utilizadorFiltro,
+                                                            int idadeMin,
+                                                            Integer idadeMax,
+                                                            int distanciaMin,
+                                                            Integer distanciaMax) {
+        LocalDate now = LocalDate.now();
+        int currentYear = now.getYear();
+
+        double lat2 = utilizadorFiltro.getLatitude();
+        double lon2 = utilizadorFiltro.getLongitude();
+
+
+        List<Utilizador> utilizadoresFiltrados =utilizadores.stream()
+                .filter(
+                        f ->
+                        {
+                            //
+                            int idade = currentYear-Integer.parseInt(f.getDataNascimento().substring(0,4));
+                            double distancia = calculateDistance(f.getLatitude(), f.getLongitude(), lat2, lon2);
+
+                            if(distanciaMax == null){
+                                return (idade <=  idadeMax) && ( idade >= idadeMin) && (distancia >= distanciaMin);
+
+                            }
+
+                            if(idadeMax == null){
+                                return  ( idade >= idadeMin) && (distancia >= distanciaMin) && (distancia <= distanciaMax);
+
+                            }
+
+                            if(distanciaMax != null && idadeMax != null ) {
+                               return ( idade <= idadeMax) && ( idade >= idadeMin)
+                                       && (distancia >= distanciaMin) && (distancia <= distanciaMax);
+
+                            } else {
+                                return(distancia >= distanciaMin)
+                                        && (distancia <= distanciaMax)
+                                        &&  (idade >= idadeMin)
+                                        && (idade <= idadeMax);
+                            }
+
+                        }
+                )
+                .collect(Collectors.toList());
+
+        return utilizadoresFiltrados;
+
+    }
+
+    public  double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
+        // Mean radius of the Earth in kilometers
+        final int EARTH_RADIUS = 6371;
+
+        // Convert degrees to radians
+        double lat1Rad = Math.toRadians(lat1);
+        double lat2Rad = Math.toRadians(lat2);
+        double deltaLat = Math.toRadians(lat2 - lat1);
+        double deltaLon = Math.toRadians(lon2 - lon1);
+
+        // Haversine formula calculation
+        double a = Math.sin(deltaLat / 2) * Math.sin(deltaLat / 2) +
+                Math.cos(lat1Rad) * Math.cos(lat2Rad) *
+                        Math.sin(deltaLon / 2) * Math.sin(deltaLon / 2);
+
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+        // Return final distance in kilometers
+        return EARTH_RADIUS * c;
+    }
+
 }
