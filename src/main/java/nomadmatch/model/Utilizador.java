@@ -41,6 +41,10 @@ public class Utilizador extends BaseEntity {
     private Short tempoEstadia;
 
     private String descricao;
+
+    private String securityQuestion;
+    private String securityAnswer;
+
     private double latitude;
     private double longitude;
 
@@ -120,5 +124,21 @@ public class Utilizador extends BaseEntity {
 
     public void setGeneroDesejado(Genero generoDesejado) {
         this.generoDesejado = generoDesejado;
+    }
+
+    public String getSecurityQuestion() {
+        return securityQuestion;
+    }
+
+    public void setSecurityQuestion(String securityQuestion) {
+        this.securityQuestion = securityQuestion;
+    }
+
+    public String getSecurityAnswer() {
+        return securityAnswer;
+    }
+
+    public void setSecurityAnswer(String securityAnswer) {
+        this.securityAnswer = securityAnswer;
     }
 }

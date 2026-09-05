@@ -130,6 +130,9 @@ public class UtilizadorService implements UserDetailsService {
         utilizador.setLocalizacao(dto.getLocalizacao());
         utilizador.setTempoEstadia(dto.getTempo_estadia());
         utilizador.setDescricao(dto.getDescricao());
+        utilizador.setSecurityQuestion(dto.getSecurityQuestion());
+        utilizador.setSecurityAnswer(dto.getSecurityAnswer());
+
 
         return utilizadorRepository.save(utilizador);
     }
